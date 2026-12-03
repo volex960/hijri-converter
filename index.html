@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محول التاريخ هجري وميلادي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f6f4ee;color:#2a2418;line-height:1.6}
+header{background:#7a5c1e;color:#fff;text-align:center;padding:22px 14px}header h1{margin:0;font-size:1.5rem}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 6px #0001}
+.today{text-align:center}.today b{display:block;font-size:1.4rem;color:#7a5c1e}
+h2{margin:0 0 10px;font-size:1.05rem;color:#7a5c1e}
+.g{display:flex;gap:8px}.g>*{flex:1}
+select,input{width:100%;padding:12px;border:1.5px solid #ded6c2;border-radius:10px;font-size:1.05rem;background:#fffdf9}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#7a5c1e;color:#fff;font-size:1.1rem;font-weight:700;margin-top:10px;cursor:pointer}
+.out{margin-top:12px;text-align:center;font-size:1.25rem;font-weight:700;min-height:1.6em}
+.note{font-size:.85rem;color:#6b624f}
+</style></head><body>
+<header><h1>محول التاريخ</h1><div>هجري ↔ ميلادي (تقويم أم القرى)</div></header>
+<main>
+<div class="card today"><span>اليوم</span><b id="t1"></b><span id="t2"></span></div>
+<div class="card"><h2>من ميلادي إلى هجري</h2>
+<input type="date" id="gd"><button id="b1">حوّل</button><div class="out" id="o1"></div></div>
+<div class="card"><h2>من هجري إلى ميلادي</h2>
+<div class="g"><input id="hd" type="number" inputmode="numeric" min="1" max="30" placeholder="اليوم">
+<select id="hm"></select><input id="hy" type="number" inputmode="numeric" min="1300" max="1600" placeholder="السنة"></div>
+<button id="b2">حوّل</button><div class="out" id="o2"></div></div>
+<p class="note">التقويم المستخدم هو أم القرى كما يوفره المتصفح، وقد يختلف يوماً واحداً عن إعلان رؤية الهلال في بلدك. يعمل بدون إنترنت.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const H=new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});
+const Hn=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"});
+const G=new Intl.DateTimeFormat("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const months=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+$("hm").innerHTML=months.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+const now=new Date();
+$("t1").textContent=H.format(now);$("t2").textContent=G.format(now);
+$("gd").valueAsDate=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+const parts=d=>{const p=Hn.formatToParts(d),o={};p.forEach(x=>o[x.type]=+x.value);return o};
+$("b1").onclick=()=>{const v=$("gd").value;if(!v){$("o1").textContent="اختر تاريخاً";return}
+ const [y,m,d]=v.split("-").map(Number);$("o1").textContent=H.format(new Date(Date.UTC(y,m-1,d,12)))};
+$("b2").onclick=()=>{const d=+$("hd").value,m=+$("hm").value,y=+$("hy").value;
+ if(!d||!y||d>30){$("o2").textContent="أدخل اليوم والسنة بشكل صحيح";return}
+ const yg=Math.floor(y*0.970224+621.57);let hit=null;
+ for(let t=Date.UTC(yg-1,0,1,12);t<=Date.UTC(yg+2,0,1,12)&&!hit;t+=864e5){const p=parts(new Date(t));if(p.year===y&&p.month===m&&p.day===d)hit=new Date(t)}
+ $("o2").textContent=hit?G.format(hit):"هذا التاريخ غير موجود في التقويم (الشهر 29 يوماً)"};
+</script></body></html>
