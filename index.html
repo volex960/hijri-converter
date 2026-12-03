@@ -14,18 +14,23 @@ select,input{width:100%;padding:12px;border:1.5px solid #ded6c2;border-radius:10
 button{width:100%;padding:14px;border:0;border-radius:12px;background:#7a5c1e;color:#fff;font-size:1.1rem;font-weight:700;margin-top:10px;cursor:pointer}
 .out{margin-top:12px;text-align:center;font-size:1.25rem;font-weight:700;min-height:1.6em}
 .note{font-size:.85rem;color:#6b624f}
+.ad-slot{display:none}.ad-slot.on{display:block;width:100%;max-width:100%;overflow:hidden;margin:14px auto;min-height:60px;text-align:center}
 </style></head><body>
 <header><h1>محول التاريخ</h1><div>هجري ↔ ميلادي (تقويم أم القرى)</div></header>
+<div class="ad-slot" data-slot="top"></div>
 <main>
 <div class="card today"><span>اليوم</span><b id="t1"></b><span id="t2"></span></div>
 <div class="card"><h2>من ميلادي إلى هجري</h2>
 <input type="date" id="gd"><button id="b1">حوّل</button><div class="out" id="o1"></div></div>
+<div class="ad-slot" data-slot="mid"></div>
 <div class="card"><h2>من هجري إلى ميلادي</h2>
 <div class="g"><input id="hd" type="number" inputmode="numeric" min="1" max="30" placeholder="اليوم">
 <select id="hm"></select><input id="hy" type="number" inputmode="numeric" min="1300" max="1600" placeholder="السنة"></div>
 <button id="b2">حوّل</button><div class="out" id="o2"></div></div>
+<div class="ad-slot" data-slot="bottom"></div>
 <p class="note">التقويم المستخدم هو أم القرى كما يوفره المتصفح، وقد يختلف يوماً واحداً عن إعلان رؤية الهلال في بلدك. يعمل بدون إنترنت.</p>
 </main>
+<script src="ads.config.js"></script><script src="ads.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const H=new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"});
